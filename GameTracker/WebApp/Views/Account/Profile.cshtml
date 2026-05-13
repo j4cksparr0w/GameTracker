@@ -1,0 +1,76 @@
+﻿@model WebApp.ViewModels.ProfileViewModel
+
+@{
+    ViewData["Title"] = "My profile";
+}
+
+<div class="retro-box" style="max-width: 700px; margin: 0 auto;">
+    <div class="retro-title">MY PROFILE</div>
+
+    <div class="alert alert-success d-none" id="okBox">Saved.</div>
+    <div class="alert alert-danger d-none" id="errBox">Save failed.</div>
+
+    <form id="profileForm">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" class="form-control" autocomplete="email" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Phone"></label>
+                <input asp-for="Phone" class="form-control" autocomplete="tel" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="FirstName"></label>
+                <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
+                <span asp-validation-for="FirstName" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="LastName"></label>
+                <input asp-for="LastName" class="form-control" autocomplete="family-name" />
+                <span asp-validation-for="LastName" class="text-danger"></span>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Save</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.getElementById("profileForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const payload = {
+                email: document.getElementById("Email").value,
+                phone: document.getElementById("Phone").value,
+                firstName: document.getElementById("FirstName").value,
+                lastName: document.getElementById("LastName").value
+            };
+
+            const response = await fetch("@Url.Action("UpdateProfile", "Account")", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            document.getElementById("okBox").classList.add("d-none");
+            document.getElementById("errBox").classList.add("d-none");
+
+            if (response.ok) {
+                document.getElementById("okBox").classList.remove("d-none");
+            } else {
+                document.getElementById("errBox").classList.remove("d-none");
+            }
+        });
+    </script>
+}

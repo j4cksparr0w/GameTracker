@@ -1,0 +1,50 @@
+﻿@model WebApp.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Sign in";
+}
+
+<div class="retro-box" style="max-width: 460px; margin: 0 auto;">
+    <div class="retro-title">SIGN IN</div>
+
+    <form asp-action="Login" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label asp-for="Username"></label>
+            <input asp-for="Username" class="form-control" autocomplete="username" />
+            <span asp-validation-for="Username" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Password"></label>
+            <input asp-for="Password" class="form-control" autocomplete="current-password" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+
+        <div class="text-danger mb-3">
+            @Html.ValidationSummary()
+        </div>
+
+        <button class="btn btn-primary w-100" type="submit">SIGN IN</button>
+    </form>
+
+    <hr />
+
+    <p>
+        Test admin account:
+        <br />
+        Username: <strong>admin</strong>
+        <br />
+        Password: <strong>Admin123!</strong>
+    </p>
+
+    <p>
+        No account?
+        <a asp-action="Register">Create account</a>
+    </p>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

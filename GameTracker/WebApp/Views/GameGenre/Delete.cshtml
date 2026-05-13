@@ -1,0 +1,27 @@
+@model WebApp.Models.GameGenre
+
+@{
+    ViewData["Title"] = "Delete Game Genre";
+}
+
+<div class="retro-box" style="max-width: 600px; margin: 0 auto;">
+    <div class="retro-title">DELETE GAME GENRE</div>
+
+    <div class="alert alert-warning">
+        Delete relation:
+        <strong>@Model.Game?.Name</strong>
+        /
+        <strong>@Model.Genre?.Name</strong>
+    </div>
+
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="Id" />
+
+        <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-danger" type="submit">Delete</button>
+            <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>

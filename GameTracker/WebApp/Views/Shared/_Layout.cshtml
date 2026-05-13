@@ -1,0 +1,68 @@
+@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - GameTracker</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="top-bar">
+        <div class="top-title">
+            <a asp-controller="Home" asp-action="Index">GAME TRACKER</a>
+        </div>
+
+        <nav class="main-menu">
+            @if (User?.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Games" asp-action="Index">Games</a>
+                <a asp-controller="UserGames" asp-action="Index">My Games</a>
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="GameType" asp-action="Index">Game Types</a>
+                    <a asp-controller="Genre" asp-action="Index">Genres</a>
+                    <a asp-controller="GameGenre" asp-action="Index">Game Genre</a>
+                    <a asp-controller="UserGames" asp-action="Pending">Pending</a>
+                    <a asp-controller="Logs" asp-action="Index">Logs</a>
+                    <a asp-controller="Users" asp-action="Index">Users</a>
+                }
+            }
+            else
+            {
+                <a asp-controller="Home" asp-action="Index">Home</a>
+                <a asp-controller="Games" asp-action="Index">Browse</a>
+                <a asp-controller="Account" asp-action="Login">Sign in</a>
+                <a asp-controller="Account" asp-action="Register">Sign up</a>
+            }
+        </nav>
+
+        <div class="user-box">
+            @if (User?.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Account" asp-action="Profile">Profile</a>
+                <span>User: @User.Identity?.Name</span>
+
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="menu-button">Sign out</button>
+                </form>
+            }
+        </div>
+    </header>
+
+    <div class="page-wrap">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

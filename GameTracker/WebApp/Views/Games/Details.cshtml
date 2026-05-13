@@ -1,0 +1,103 @@
+﻿@model GameDto
+
+@{
+    ViewData["Title"] = "Game details";
+
+    var reviews = ViewBag.Reviews as IEnumerable<GameReviewDto> ?? Enumerable.Empty<GameReviewDto>();
+    double? avg = ViewBag.AvgRating as double?;
+    var ratingsCount = (int)(ViewBag.RatingsCount ?? 0);
+    var reviewsCount = reviews.Count();
+}
+
+<div class="retro-box">
+    <div class="retro-title">@Model.Name</div>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Type</th>
+                <td>@(Model.GameTypeName ?? "-")</td>
+            </tr>
+            <tr>
+                <th>Developer</th>
+                <td>@Model.Developer</td>
+            </tr>
+            <tr>
+                <th>Release</th>
+                <td>@(Model.ReleaseDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+            </tr>
+            <tr>
+                <th>Metacritic</th>
+                <td>@(Model.MetacriticScore?.ToString() ?? "-")</td>
+            </tr>
+            <tr>
+                <th>Reviews</th>
+                <td>@reviewsCount</td>
+            </tr>
+            <tr>
+                <th>Average rating</th>
+                <td>
+                    @if (avg == null)
+                    {
+                        <span>-</span>
+                    }
+                    else
+                    {
+                        <span>@avg.Value.ToString("0.0")</span>
+                    }
+                    <span class="text-muted">(@ratingsCount)</span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Description))
+    {
+        <div class="retro-box">
+            <div class="retro-title">Description</div>
+            <p>@Model.Description</p>
+        </div>
+    }
+
+    <div class="d-flex gap-2 flex-wrap">
+        @if (User?.Identity?.IsAuthenticated == true && !User.IsInRole("Admin"))
+        {
+            <a class="btn btn-primary" asp-controller="UserGames" asp-action="Create" asp-route-gameId="@Model.Id">Add to My Games</a>
+        }
+
+        <a class="btn btn-secondary" asp-action="Index">Back</a>
+    </div>
+</div>
+
+<div class="retro-box">
+    <div class="retro-title">Reviews</div>
+
+    @if (!reviews.Any())
+    {
+        <div class="alert alert-info">No approved reviews.</div>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Rating</th>
+                    <th>Review</th>
+                    <th>Reviewed at</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in reviews)
+                {
+                    <tr>
+                        <td>@r.Username</td>
+                        <td>@(r.Rating?.ToString() ?? "-")</td>
+                        <td>@(string.IsNullOrWhiteSpace(r.ReviewText) ? "-" : r.ReviewText)</td>
+                        <td>@(r.ReviewedAt?.ToString("yyyy-MM-dd HH:mm") ?? "-")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

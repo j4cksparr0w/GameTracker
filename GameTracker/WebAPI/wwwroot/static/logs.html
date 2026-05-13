@@ -1,0 +1,111 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Logs</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container py-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h3 class="m-0">Logs</h3>
+            <button id="logout" class="btn btn-outline-danger">Logout</button>
+        </div>
+
+        <div class="row g-2 align-items-end mb-3">
+            <div class="col-sm-3">
+                <label class="form-label">Show last</label>
+                <select id="n" class="form-select">
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                </select>
+            </div>
+            <div class="col-sm-3">
+                <button id="refresh" class="btn btn-primary w-100">Refresh</button>
+            </div>
+            <div class="col-sm-6 text-end small text-muted">
+                Total logs: <span id="total">-</span>
+            </div>
+        </div>
+
+        <div id="err" class="text-danger mb-2"></div>
+
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-striped m-0">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Level</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rows"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const token = localStorage.getItem('jwt');
+    if (!token) location.href = 'login.html';
+
+    const err = document.getElementById('err');
+    const rows = document.getElementById('rows');
+    const total = document.getElementById('total');
+
+    async function api(path) {
+      const res = await fetch(path, {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      if (res.status === 401) {
+        localStorage.removeItem('jwt');
+        location.href = 'login.html';
+        return null;
+      }
+      return res;
+    }
+
+    async function load() {
+      err.textContent = '';
+      rows.innerHTML = '';
+
+      const n = document.getElementById('n').value;
+
+      const c = await api('/api/logs/count');
+      if (!c) return;
+      total.textContent = await c.text();
+
+      const r = await api('/api/logs/get/' + n);
+      if (!r) return;
+
+      if (!r.ok) {
+        err.textContent = 'Failed to load logs.';
+        return;
+      }
+
+      const data = await r.json();
+      for (const item of data) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.timestamp ?? ''}</td>
+          <td>${item.level ?? ''}</td>
+          <td>${item.message ?? ''}</td>
+        `;
+        rows.appendChild(tr);
+      }
+    }
+
+    document.getElementById('refresh').addEventListener('click', load);
+    document.getElementById('n').addEventListener('change', load);
+    document.getElementById('logout').addEventListener('click', () => {
+      localStorage.removeItem('jwt');
+      location.href = 'login.html';
+    });
+
+    load();
+    </script>
+</body>
+</html>

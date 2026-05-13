@@ -1,0 +1,65 @@
+﻿@model IEnumerable<GameDto>
+
+@{
+    var page = (int)(ViewBag.Page ?? 1);
+    var totalPages = (int)(ViewBag.TotalPages ?? 1);
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Release</th>
+            <th>Metacritic</th>
+            <th style="width: 230px;"></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var g in Model)
+        {
+            <tr>
+                <td>@g.Name</td>
+                <td>@(g.GameTypeName ?? "-")</td>
+                <td>@(g.ReleaseDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                <td>@(g.MetacriticScore?.ToString() ?? "-")</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@g.Id">Details</a>
+
+                    @if (User?.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@g.Id">Edit</a>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@g.Id">Delete</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No games found.</div>
+}
+
+@if (totalPages > 1)
+{
+    <nav>
+        <ul class="pagination">
+            <li class="page-item @(page <= 1 ? "disabled" : "")">
+                <button class="page-link" type="button" onclick="gtLoadPage(@(page - 1))">Previous</button>
+            </li>
+
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == page ? "active" : "")">
+                    <button class="page-link" type="button" onclick="gtLoadPage(@i)">@i</button>
+                </li>
+            }
+
+            <li class="page-item @(page >= totalPages ? "disabled" : "")">
+                <button class="page-link" type="button" onclick="gtLoadPage(@(page + 1))">Next</button>
+            </li>
+        </ul>
+    </nav>
+}

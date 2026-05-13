@@ -1,0 +1,70 @@
+@model IEnumerable<GameDto>
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Games";
+}
+
+<div class="retro-box">
+    <div class="retro-title">GAMES</div>
+
+    <form id="filterForm" class="row g-2 mb-3">
+        <div class="col-md-6">
+            <input class="form-control" type="text" name="q" value="@(ViewBag.Q ?? "")" placeholder="Search by name or description" />
+        </div>
+
+        <div class="col-md-4">
+            <select class="form-select" name="gameTypeId" asp-items="(IEnumerable<SelectListItem>)ViewBag.GameTypes">
+                <option value="">All types</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100" type="submit">Search</button>
+        </div>
+    </form>
+
+    @if (User?.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+    {
+        <div class="mb-3">
+            <a class="btn btn-primary" asp-action="Create">Create game</a>
+        </div>
+    }
+
+    <div id="gamesList">
+        @await Html.PartialAsync("_GamesList", Model)
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById("filterForm");
+            const list = document.getElementById("gamesList");
+
+            async function load(page) {
+                const fd = new FormData(form);
+                fd.set("page", page);
+
+                const qs = new URLSearchParams(fd).toString();
+                const res = await fetch("@Url.Action("List", "Games")" + "?" + qs, {
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    }
+                });
+
+                list.innerHTML = await res.text();
+                history.replaceState({}, "", "@Url.Action("Index", "Games")" + "?" + qs);
+            }
+
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+                load(1);
+            });
+
+            window.gtLoadPage = function (p) {
+                load(p);
+            };
+        })();
+    </script>
+}

@@ -1,0 +1,102 @@
+﻿@model WebApp.Models.User
+@using WebApp.Models
+
+@{
+    ViewData["Title"] = "User Activity";
+    var items = ViewBag.Activities as IEnumerable<UserGame> ?? Enumerable.Empty<UserGame>();
+    var total = items.Count();
+    var reviewed = items.Count(x => x.Rating != null || x.ReviewText != null);
+    var approved = items.Count(x => x.IsApproved);
+}
+
+<div class="retro-box">
+    <div class="retro-title">USER ACTIVITY</div>
+
+    <div class="d-flex gap-2 flex-wrap mb-3">
+        <a class="btn btn-primary" asp-controller="UserGames" asp-action="Pending">Pending reviews</a>
+        <a class="btn btn-secondary" asp-action="Index">Back</a>
+    </div>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Username</th>
+                <td>@Model.Username</td>
+            </tr>
+            <tr>
+                <th>Email</th>
+                <td>@(Model.Email ?? "-")</td>
+            </tr>
+            <tr>
+                <th>Role</th>
+                <td>@(Model.Role ?? "User")</td>
+            </tr>
+            <tr>
+                <th>Total entries</th>
+                <td>@total</td>
+            </tr>
+            <tr>
+                <th>With review or rating</th>
+                <td>@reviewed</td>
+            </tr>
+            <tr>
+                <th>Approved</th>
+                <td>@approved</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="retro-box">
+    <div class="retro-title">GAMES</div>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Game</th>
+                <th>Status</th>
+                <th>Rating</th>
+                <th>Approved</th>
+                <th>Reviewed at</th>
+                <th>Review</th>
+                <th style="width: 170px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var x in items)
+            {
+                var hasReview = x.Rating != null || !string.IsNullOrWhiteSpace(x.ReviewText);
+
+                <tr>
+                    <td>
+                        <a asp-controller="Games" asp-action="Details" asp-route-id="@x.GameId">
+                            @x.Game?.Name
+                        </a>
+                    </td>
+                    <td>@x.Status</td>
+                    <td>@(x.Rating?.ToString() ?? "-")</td>
+                    <td>@(x.IsApproved ? "Yes" : "No")</td>
+                    <td>@(x.ReviewedAt?.ToString("yyyy-MM-dd HH:mm") ?? "-")</td>
+                    <td>@(string.IsNullOrWhiteSpace(x.ReviewText) ? "-" : x.ReviewText)</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary" asp-controller="UserGames" asp-action="Edit" asp-route-id="@x.Id">Edit</a>
+
+                        @if (hasReview && !x.IsApproved)
+                        {
+                            <form asp-controller="UserGames" asp-action="Approve" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@x.Id" />
+                                <button class="btn btn-sm btn-primary" type="submit">Approve</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (!items.Any())
+    {
+        <div class="alert alert-info">No activity.</div>
+    }
+</div>

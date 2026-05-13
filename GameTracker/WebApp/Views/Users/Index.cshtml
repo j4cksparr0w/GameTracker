@@ -1,0 +1,37 @@
+﻿@model IEnumerable<WebApp.Models.User>
+
+@{
+    ViewData["Title"] = "Users";
+}
+
+<div class="retro-box">
+    <div class="retro-title">USERS</div>
+
+    <div class="mb-3">
+        <a class="btn btn-primary" asp-controller="UserGames" asp-action="Pending">Pending reviews</a>
+    </div>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th style="width: 130px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td>@u.Username</td>
+                    <td>@(u.Email ?? "-")</td>
+                    <td>@(u.Role ?? "User")</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@u.Id">Activity</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

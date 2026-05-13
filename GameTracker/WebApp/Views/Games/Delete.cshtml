@@ -1,0 +1,45 @@
+@model GameDto
+
+@{
+    ViewData["Title"] = "Delete Game";
+}
+
+<div class="retro-box" style="max-width: 650px; margin: 0 auto;">
+    <div class="retro-title">DELETE GAME</div>
+
+    <div class="alert alert-warning">
+        Delete game: <strong>@Model.Name</strong>
+    </div>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Name</th>
+                <td>@Model.Name</td>
+            </tr>
+            <tr>
+                <th>Type</th>
+                <td>@(Model.GameTypeName ?? "-")</td>
+            </tr>
+            <tr>
+                <th>Developer</th>
+                <td>@Model.Developer</td>
+            </tr>
+            <tr>
+                <th>Release</th>
+                <td>@(Model.ReleaseDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <form asp-action="Delete" method="post">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" name="id" value="@Model.Id" />
+
+        <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-danger" type="submit">Delete</button>
+            <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>

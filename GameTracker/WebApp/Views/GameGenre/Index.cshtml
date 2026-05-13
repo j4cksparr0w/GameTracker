@@ -1,0 +1,80 @@
+@model IEnumerable<WebApp.Models.GameGenre>
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Game Genre";
+    int? gameId = ViewBag.GameId;
+    int? genreId = ViewBag.GenreId;
+    int currentPage = (int)(ViewBag.Page ?? 1);
+    int totalPages = (int)(ViewBag.TotalPages ?? 1);
+}
+
+<div class="retro-box">
+    <div class="retro-title">GAME GENRE</div>
+
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-md-4">
+            <select name="gameId" class="form-select" asp-items="(SelectList)ViewBag.Games">
+                <option value="">All games</option>
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <select name="genreId" class="form-select" asp-items="(SelectList)ViewBag.Genres">
+                <option value="">All genres</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100" type="submit">Filter</button>
+        </div>
+
+        <div class="col-md-2 text-end">
+            <a class="btn btn-primary" asp-action="Create">Add</a>
+        </div>
+    </form>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Game</th>
+                <th>Genre</th>
+                <th style="width: 190px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Game?.Name</td>
+                    <td>@item.Genre?.Name</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">No records found.</div>
+    }
+
+    <nav>
+        <ul class="pagination">
+            <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                <a class="page-link" href="@Url.Action("Index", new { gameId = gameId, genreId = genreId, page = currentPage - 1 })">Previous</a>
+            </li>
+
+            <li class="page-item disabled">
+                <span class="page-link">Page @currentPage / @totalPages</span>
+            </li>
+
+            <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                <a class="page-link" href="@Url.Action("Index", new { gameId = gameId, genreId = genreId, page = currentPage + 1 })">Next</a>
+            </li>
+        </ul>
+    </nav>
+</div>

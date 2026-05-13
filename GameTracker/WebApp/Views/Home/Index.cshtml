@@ -1,0 +1,47 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="retro-box">
+    <div class="retro-title">GAME TRACKER</div>
+
+    @if (User?.Identity?.IsAuthenticated == true)
+    {
+        <p>Welcome, @User.Identity?.Name.</p>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <p>Manage games, reviews and users.</p>
+
+            <div class="d-flex gap-2 flex-wrap">
+                <a class="btn btn-primary" asp-controller="Games" asp-action="Index">Games</a>
+                <a class="btn btn-primary" asp-controller="GameType" asp-action="Index">Game Types</a>
+                <a class="btn btn-primary" asp-controller="Genre" asp-action="Index">Genres</a>
+                <a class="btn btn-primary" asp-controller="GameGenre" asp-action="Index">Game Genre</a>
+                <a class="btn btn-primary" asp-controller="UserGames" asp-action="Pending">Pending Reviews</a>
+                <a class="btn btn-primary" asp-controller="Logs" asp-action="Index">Logs</a>
+                <a class="btn btn-primary" asp-controller="Users" asp-action="Index">Users</a>
+            </div>
+        }
+        else
+        {
+            <p>Track your games, ratings and reviews.</p>
+
+            <div class="d-flex gap-2 flex-wrap">
+                <a class="btn btn-primary" asp-controller="Games" asp-action="Index">Browse Games</a>
+                <a class="btn btn-primary" asp-controller="UserGames" asp-action="Index">My Games</a>
+                <a class="btn btn-primary" asp-controller="Account" asp-action="Profile">My Profile</a>
+            </div>
+        }
+    }
+    else
+    {
+        <p>Browse games, check ratings and keep track of your own game list.</p>
+
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-primary" asp-controller="Games" asp-action="Index">Browse Games</a>
+            <a class="btn btn-primary" asp-controller="Account" asp-action="Login">Sign in</a>
+            <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Create account</a>
+        </div>
+    }
+</div>

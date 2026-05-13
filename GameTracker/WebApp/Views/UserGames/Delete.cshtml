@@ -1,0 +1,22 @@
+﻿@model WebApp.Models.UserGame
+
+@{
+    ViewData["Title"] = "Delete";
+}
+
+<div class="retro-box" style="max-width: 600px; margin: 0 auto;">
+    <div class="retro-title">DELETE FROM MY GAMES</div>
+
+    <div class="alert alert-warning">
+        Delete <strong>@Model.Game?.Name</strong> from the list?
+    </div>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-danger" type="submit">Delete</button>
+            <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>
